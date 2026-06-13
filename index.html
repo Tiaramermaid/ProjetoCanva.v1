@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Editor de Design Promocional</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #08101d;
+        --panel: #112433;
+        --panel-alt: #142c3d;
+        --card-bg: #f8fafc;
+        --text: #e9f1f7;
+        --text-muted: #9ab8cf;
+        --accent: #38bdf8;
+        --accent-strong: #0ea5e9;
+        --danger: #fb7185;
+        --radius: 18px;
+        --shadow: 0 24px 80px rgba(2, 15, 28, 0.35);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        font-family: 'Inter', sans-serif;
+        background: radial-gradient(circle at top, rgba(56, 189, 248, 0.18), transparent 34%),
+                    radial-gradient(circle at bottom right, rgba(16, 185, 129, 0.12), transparent 28%),
+                    var(--bg);
+        color: var(--text);
+      }
+      body {
+        padding: 24px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 18px;
+        align-items: flex-start;
+        margin-bottom: 18px;
+      }
+      header h1 {
+        margin: 0;
+        font-size: clamp(1.8rem, 2.5vw, 2.4rem);
+        letter-spacing: -0.04em;
+      }
+      header p {
+        margin: 8px 0 0;
+        max-width: 54rem;
+        color: var(--text-muted);
+        line-height: 1.65;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(300px, 440px) 1fr;
+        gap: 20px;
+      }
+      .panel {
+        background: rgba(17, 36, 51, 0.92);
+        border: 1px solid rgba(255,255,255,0.06);
+        box-shadow: var(--shadow);
+        border-radius: var(--radius);
+        padding: 22px;
+      }
+      .panel h2 {
+        margin: 0 0 18px;
+        font-size: 1.15rem;
+      }
+      .panel section {
+        margin-bottom: 22px;
+      }
+      .panel label {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 0.95rem;
+        color: var(--text-muted);
+      }
+      .panel input,
+      .panel textarea,
+      .panel select {
+        width: 100%;
+        border: 1px solid rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.04);
+        color: var(--text);
+        border-radius: 14px;
+        padding: 12px 14px;
+        font-size: 0.98rem;
+        transition: border-color 0.2s ease;
+      }
+      .panel input:focus,
+      .panel textarea:focus,
+      .panel select:focus {
+        outline: none;
+        border-color: rgba(56,189,248,0.75);
+      }
+      .panel textarea {
+        min-height: 96px;
+        resize: vertical;
+      }
+      .panel .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .panel button,
+      .panel .small-button {
+        border: none;
+        cursor: pointer;
+        border-radius: 14px;
+        padding: 12px 16px;
+        font-weight: 700;
+      }
+      .panel button {
+        width: 100%;
+        background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+        color: #fff;
+        box-shadow: 0 18px 30px rgba(14,165,233,0.2);
+      }
+      .panel .small-button {
+        width: auto;
+        background: rgba(255,255,255,0.08);
+        color: var(--text);
+      }
+      .panel .actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .panel .features-list {
+        display: grid;
+        gap: 10px;
+      }
+      .panel .feature-item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+      }
+      .panel .feature-item input {
+        margin: 0;
+      }
+      .panel .feature-item button {
+        width: 46px;
+        padding: 0 10px;
+        background: rgba(251,113,133,0.14);
+        color: #ff96a8;
+      }
+      .panel .inline {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .panel .inline > * {
+        flex: 1 1 160px;
+      }
+      .panel .note {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+      .preview-area {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .card-shell {
+        position: relative;
+        overflow: hidden;
+        border-radius: 32px;
+        background: #f8fafc;
+        min-height: 620px;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18), var(--shadow);
+      }
+      .promo-card {
+        position: relative;
+        width: min(100%, 720px);
+        margin: 0 auto;
+        min-height: 620px;
+        outline: none;
+      }
+      .promo-card .background {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, #dbeafe 0%, #f8fafc 100%);
+      }
+      .promo-card .background.image {
+        background-size: cover;
+        background-position: center;
+      }
+      .promo-card .background.gradient {
+        background: var(--preview-bg);
+      }
+      .promo-card .overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.08);
+        pointer-events: none;
+      }
+      .promo-card .hero-image {
+        position: absolute;
+        width: calc(50% + 40px);
+        max-width: 520px;
+        aspect-ratio: 1 / 1;
+        top: 12%;
+        right: 6%;
+        border-radius: 32px;
+        overflow: hidden;
+        box-shadow: 0 48px 80px rgba(15, 23, 42, 0.18);
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: translate(var(--img-x, 0px), var(--img-y, 0px)) scale(var(--img-scale, 1));
+      }
+      .promo-card .hero-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: saturate(var(--img-sat, 1)) brightness(var(--img-bri, 1)) contrast(var(--img-con, 1)) grayscale(var(--img-gray, 0));
+      }
+      .promo-card .content {
+        position: absolute;
+        left: 6%;
+        top: 14%;
+        max-width: 44rem;
+      }
+      .promo-card .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: rgba(56,189,248,0.12);
+        color: #0e7490;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .promo-card h1 {
+        margin: 18px 0 16px;
+        font-size: clamp(2.2rem, 4vw, 3.4rem);
+        line-height: 1.02;
+        color: #0f172a;
+      }
+      .promo-card p.lead {
+        margin: 0 0 20px;
+        font-size: 1.03rem;
+        line-height: 1.75;
+        color: #334155;
+        max-width: 36rem;
+      }
+      .promo-card .feature-list {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .promo-card .feature-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: #475569;
+        font-weight: 600;
+      }
+      .promo-card .feature-item::before {
+        content: '✓';
+        display: inline-flex;
+        width: 24px;
+        height: 24px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        background: #bae6fd;
+        color: #0c4a6e;
+        font-size: 0.85rem;
+      }
+      .promo-card .price-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 18px;
+      }
+      .promo-card .installment {
+        color: #334155;
+        font-size: 0.98rem;
+        font-weight: 600;
+        margin-top: 4px;
+      }
+      .promo-card .price {
+        font-size: clamp(2.1rem, 3vw, 3rem);
+        font-weight: 800;
+        color: #0f172a;
+      }
+      .promo-card .price .old {
+        display: block;
+        color: #64748b;
+        text-decoration: line-through;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+      .promo-card .cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 26px;
+        padding: 16px 24px;
+        border-radius: 18px;
+        background: #0ea5e9;
+        color: white;
+        font-size: 1rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .preview-footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      .preview-footer span {
+        color: var(--text-muted);
+      }
+      .status {
+        color: #a5f3fc;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .panel input[type=file] {
+        padding: 8px 12px;
+      }
+      .panel .field-row {
+        display: grid;
+        gap: 12px;
+      }
+      @media (max-width: 980px) {
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 720px) {
+        .promo-card .content {
+          left: 4%;
+          top: 10%;
+        }
+        .promo-card .hero-image {
+          width: calc(60% + 20px);
+          top: 18%;
+          right: 4%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Editor de Design Promocional</h1>
+        <p>Gere um layout de an�ncio profissional a partir de um texto, URL ou imagem. Edite textos, cores, pre�o, imagem e baixe como PNG.</p>
+      </div>
+      <div class="status"><strong>Editor interativo ativo</strong></div>
+    </header>
+
+    <div class="workspace">
+      <div class="panel">
+        <section>
+          <h2>1. Entrada do produto</h2>
+          <div class="field-row">
+            <label for="sourceInput">URL do produto ou descri��o</label>
+            <textarea id="sourceInput" placeholder="Cole a URL ou a descri��o do produto aqui"></textarea>
+          </div>
+          <div class="actions" style="margin-top:12px;">
+            <button id="extractButton">Extrair automaticamente</button>
+            <button id="exampleButton" class="small-button">Exemplo</button>
+          </div>
+          <p class="note">A extra��o utiliza heur�sticas de texto e busca autom�tica de metadados quando poss�vel. Fa�a ajustes manuais ap�s o carregamento.</p>
+        </section>
+
+        <section>
+          <h2>2. Imagem do produto</h2>
+          <label for="imageUrlInput">URL da imagem</label>
+          <input id="imageUrlInput" type="url" placeholder="https://..." />
+          <label for="imageFileInput">Ou envie um arquivo</label>
+          <input id="imageFileInput" type="file" accept="image/*" />
+          <div class="actions" style="margin-top:12px;">
+            <button id="loadImageButton">Carregar imagem</button>
+            <button id="resetImageButton" class="small-button">Limpar</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>3. Texto & pre�o</h2>
+          <label for="productNameInput">Nome do produto</label>
+          <input id="productNameInput" type="text" placeholder="Nome do produto" />
+
+          <label for="descriptionInput">Descri��o principal</label>
+          <textarea id="descriptionInput" placeholder="Descri��o comercial ou slogan"></textarea>
+
+          <label>Caracter�sticas / diferenciais</label>
+          <div class="features-list" id="featuresList"></div>
+          <button id="addFeatureButton" class="small-button">Adicionar caracter�stica</button>
+
+          <div class="grid-2" style="margin-top: 14px;">
+            <div>
+              <label for="priceInput">Pre�o</label>
+              <input id="priceInput" type="number" min="0" step="0.01" placeholder="199.90" />
+            </div>
+            <div>
+              <label for="currencySelect">Moeda</label>
+              <select id="currencySelect">
+                <option value="BRL" selected>BRL (R$)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (�)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 14px;">
+            <div>
+              <label for="oldPriceInput">Pre�o antigo</label>
+              <input id="oldPriceInput" type="number" min="0" step="0.01" placeholder="249.90" />
+            </div>
+            <div>
+              <label for="installmentsInput">Parcelamento</label>
+              <input id="installmentsInput" type="text" placeholder="3x de R$ 66,63" />
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2>4. Estilo do layout</h2>
+          <div class="grid-2">
+            <div>
+              <label for="bgTypeSelect">Fundo</label>
+              <select id="bgTypeSelect">
+                <option value="solid">Cor s�lida</option>
+                <option value="gradient">Gradiente</option>
+                <option value="image">Imagem de fundo</option>
+              </select>
+            </div>
+            <div>
+              <label for="backgroundUrlInput">URL de fundo</label>
+              <input id="backgroundUrlInput" type="url" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 14px;">
+            <div>
+              <label for="bgColorInput">Cor principal</label>
+              <input id="bgColorInput" type="color" value="#dbeafe" />
+            </div>
+            <div>
+              <label for="altColorInput">Cor do destaque</label>
+              <input id="altColorInput" type="color" value="#0ea5e9" />
+            </div>
+          </div>
+
+          <label for="fontSelect">Fonte</label>
+          <select id="fontSelect">
+            <option value="Inter, sans-serif" selected>Inter</option>
+            <option value="Montserrat, sans-serif">Montserrat</option>
+            <option value="Arial, sans-serif">Arial</option>
+          </select>
+
+          <div class="grid-2" style="margin-top: 14px; align-items: end;">
+            <div>
+              <label for="textSizeInput">Tamanho do t�tulo</label>
+              <input id="textSizeInput" type="range" min="1.2" max="4" step="0.05" value="2.4" />
+            </div>
+            <div>
+              <label for="imageScaleInput">Escala da imagem</label>
+              <input id="imageScaleInput" type="range" min="0.7" max="1.4" step="0.01" value="1" />
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2>5. Ajustes de imagem</h2>
+          <div class="field-row">
+            <label for="imgXInput">Posi��o X</label>
+            <input id="imgXInput" type="range" min="-140" max="140" step="1" value="0" />
+          </div>
+          <div class="field-row" style="margin-top: 12px;">
+            <label for="imgYInput">Posi��o Y</label>
+            <input id="imgYInput" type="range" min="-140" max="140" step="1" value="0" />
+          </div>
+          <div class="grid-2" style="margin-top: 14px;">
+            <div>
+              <label for="imgBrightnessInput">Brilho</label>
+              <input id="imgBrightnessInput" type="range" min="0.5" max="1.6" step="0.01" value="1" />
+            </div>
+            <div>
+              <label for="imgSaturationInput">Satura��o</label>
+              <input id="imgSaturationInput" type="range" min="0" max="1.8" step="0.01" value="1" />
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top: 14px;">
+            <div>
+              <label for="imgContrastInput">Contraste</label>
+              <input id="imgContrastInput" type="range" min="0.6" max="1.6" step="0.01" value="1" />
+            </div>
+            <div>
+              <label for="imgGrayInput">Desaturar</label>
+              <input id="imgGrayInput" type="range" min="0" max="1" step="0.01" value="0" />
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2>6. Exportar</h2>
+          <div class="actions">
+            <button id="downloadButton">Baixar PNG</button>
+            <button id="shareButton" class="small-button">Gerar link edit�vel</button>
+          </div>
+          <p class="note">Use o link gerado para compartilhar o editor com o mesmo conte�do carregado.</p>
+        </section>
+      </div>
+
+      <div class="preview-area">
+        <div class="card-shell">
+          <div id="promoCard" class="promo-card" tabindex="0">
+            <div id="cardBg" class="background gradient"></div>
+            <div class="overlay"></div>
+            <div class="hero-image" id="heroImageContainer">
+              <img id="heroImage" alt="Produto" src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80" />
+            </div>
+            <div class="content" id="cardText">
+              <span class="badge" id="badgeText">Lan�amento</span>
+              <h1 id="cardTitle">Nome do produto</h1>
+              <p class="lead" id="cardDescription">Descri��o atraente que destaca o principal benef�cio do produto e convence o p�blico a agir.</p>
+              <div class="feature-list" id="cardFeatures">
+                <div class="feature-item">Alta performance</div>
+                <div class="feature-item">Design moderno</div>
+                <div class="feature-item">Frete r�pido</div>
+              </div>
+              <div class="price-row">
+                <div class="price" id="cardPrice">R$ 299,90 <span class="old" id="cardOldPrice">R$ 399,90</span></div>
+                <div class="installment" id="cardInstallments">3x de R$ 100,00</div>
+              </div>
+              <a href="#" class="cta" id="cardCta">Compre agora</a>
+            </div>
+          </div>
+        </div>
+        <div class="preview-footer">
+          <span>Preview responsivo. Edite o conte�do para ver mudan�as em tempo real.</span>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNa5bpS0bd5g4iwH6PHA8q3OvkO+VGGk6gT8VC4B1h+xnS2du3iX6P7yN+Z3N3f348Fciw5Nyn1O3x3YekpxfA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script>
+      const state = {
+        productName: 'Nome do produto',
+        description: 'Descri��o atraente que destaca o principal benef�cio do produto e convence o p�blico a agir.',
+        features: ['Alta performance', 'Design moderno', 'Frete r�pido'],
+        imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80',
+        price: 299.9,
+        oldPrice: 399.9,
+        installments: '3x de R$ 100,00',
+        currency: 'BRL',
+        bgType: 'gradient',
+        bgColor: '#dbeafe',
+        altColor: '#0ea5e9',
+        backgroundUrl: '',
+        font: 'Inter, sans-serif',
+        titleSize: 2.4,
+        imgX: 0,
+        imgY: 0,
+        imgScale: 1,
+        imgBrightness: 1,
+        imgSaturation: 1,
+        imgContrast: 1,
+        imgGray: 0
+      };
+
+      const elements = {
+        sourceInput: document.getElementById('sourceInput'),
+        extractButton: document.getElementById('extractButton'),
+        exampleButton: document.getElementById('exampleButton'),
+        imageUrlInput: document.getElementById('imageUrlInput'),
+        imageFileInput: document.getElementById('imageFileInput'),
+        loadImageButton: document.getElementById('loadImageButton'),
+        resetImageButton: document.getElementById('resetImageButton'),
+        productNameInput: document.getElementById('productNameInput'),
+        descriptionInput: document.getElementById('descriptionInput'),
+        featuresList: document.getElementById('featuresList'),
+        addFeatureButton: document.getElementById('addFeatureButton'),
+        priceInput: document.getElementById('priceInput'),
+        oldPriceInput: document.getElementById('oldPriceInput'),
+        installmentsInput: document.getElementById('installmentsInput'),
+        currencySelect: document.getElementById('currencySelect'),
+        bgTypeSelect: document.getElementById('bgTypeSelect'),
+        bgColorInput: document.getElementById('bgColorInput'),
+        altColorInput: document.getElementById('altColorInput'),
+        fontSelect: document.getElementById('fontSelect'),
+        backgroundUrlInput: document.getElementById('backgroundUrlInput'),
+        textSizeInput: document.getElementById('textSizeInput'),
+        imageScaleInput: document.getElementById('imageScaleInput'),
+        imgXInput: document.getElementById('imgXInput'),
+        imgYInput: document.getElementById('imgYInput'),
+        imgBrightnessInput: document.getElementById('imgBrightnessInput'),
+        imgSaturationInput: document.getElementById('imgSaturationInput'),
+        imgContrastInput: document.getElementById('imgContrastInput'),
+        imgGrayInput: document.getElementById('imgGrayInput'),
+        promoCard: document.getElementById('promoCard'),
+        cardBg: document.getElementById('cardBg'),
+        heroImage: document.getElementById('heroImage'),
+        badgeText: document.getElementById('badgeText'),
+        cardTitle: document.getElementById('cardTitle'),
+        cardDescription: document.getElementById('cardDescription'),
+        cardFeatures: document.getElementById('cardFeatures'),
+        cardPrice: document.getElementById('cardPrice'),
+        cardOldPrice: document.getElementById('cardOldPrice'),
+        cardInstallments: document.getElementById('cardInstallments'),
+        cardCta: document.getElementById('cardCta'),
+        downloadButton: document.getElementById('downloadButton'),
+        shareButton: document.getElementById('shareButton')
+      };
+
+      function formatCurrency(value, currency) {
+        if (!value && value !== 0) return '';
+        return new Intl.NumberFormat('pt-BR', {
+          style: 'currency',
+          currency,
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }).format(value);
+      }
+
+      function setState(partial) {
+        Object.assign(state, partial);
+        updatePanelValues();
+        updatePreview();
+        updateHash();
+      }
+
+      function updatePanelValues() {
+        elements.productNameInput.value = state.productName;
+        elements.descriptionInput.value = state.description;
+        elements.priceInput.value = state.price;
+        elements.oldPriceInput.value = state.oldPrice;
+        elements.installmentsInput.value = state.installments;
+        elements.currencySelect.value = state.currency;
+        elements.bgTypeSelect.value = state.bgType;
+        elements.bgColorInput.value = state.bgColor;
+        elements.altColorInput.value = state.altColor;
+        elements.backgroundUrlInput.value = state.backgroundUrl;
+        elements.fontSelect.value = state.font;
+        elements.textSizeInput.value = state.titleSize;
+        elements.imageScaleInput.value = state.imgScale;
+        elements.imgXInput.value = state.imgX;
+        elements.imgYInput.value = state.imgY;
+        elements.imgBrightnessInput.value = state.imgBrightness;
+        elements.imgSaturationInput.value = state.imgSaturation;
+        elements.imgContrastInput.value = state.imgContrast;
+        elements.imgGrayInput.value = state.imgGray;
+        elements.imageUrlInput.value = state.imageUrl;
+        renderFeatures();
+      }
+
+      function renderFeatures() {
+        elements.featuresList.innerHTML = '';
+        state.features.forEach((feature, index) => {
+          const row = document.createElement('div');
+          row.className = 'feature-item';
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = feature;
+          input.placeholder = 'Caracter�stica';
+          input.addEventListener('input', () => {
+            state.features[index] = input.value;
+            updatePreview();
+            updateHash();
+          });
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.textContent = '?';
+          remove.addEventListener('click', () => {
+            state.features.splice(index, 1);
+            renderFeatures();
+            updatePreview();
+            updateHash();
+          });
+          row.append(input, remove);
+          elements.featuresList.appendChild(row);
+        });
+      }
+
+      function updatePreview() {
+        document.documentElement.style.setProperty('--preview-bg', state.bgColor);
+        elements.promoCard.style.fontFamily = state.font;
+        elements.cardBg.className = `background ${state.bgType}`;
+        if (state.bgType === 'image' && state.backgroundUrl) {
+          elements.cardBg.style.backgroundImage = `url('${state.backgroundUrl}')`;
+        } else {
+          elements.cardBg.style.backgroundImage = '';
+          if (state.bgType === 'gradient') {
+            elements.cardBg.style.background = `linear-gradient(135deg, ${state.bgColor} 0%, ${state.altColor} 100%)`;
+          } else {
+            elements.cardBg.style.background = state.bgColor;
+          }
+        }
+        elements.heroImage.src = state.imageUrl || '';
+        elements.cardTitle.textContent = state.productName || 'Nome do produto';
+        elements.cardDescription.textContent = state.description || 'Descri��o atraente que destaca o principal benef�cio do produto e convence o p�blico a agir.';
+        elements.cardFeatures.innerHTML = '';
+        state.features.filter(Boolean).slice(0, 4).forEach(text => {
+          const item = document.createElement('div');
+          item.className = 'feature-item';
+          item.textContent = text;
+          elements.cardFeatures.appendChild(item);
+        });
+        elements.cardPrice.innerHTML = `${formatCurrency(Number(state.price), state.currency)}${state.oldPrice ? `<span class="old">${formatCurrency(Number(state.oldPrice), state.currency)}</span>` : ''}`;
+        elements.cardInstallments.textContent = state.installments || '';
+        elements.cardCta.textContent = state.installments ? `Aproveite já` : `Compre agora`;
+        elements.cardTitle.style.fontSize = `${state.titleSize}rem`;
+        elements.heroImage.style.filter = `brightness(${state.imgBrightness}) saturate(${state.imgSaturation}) contrast(${state.imgContrast}) grayscale(${state.imgGray})`;
+        elements.heroImage.parentElement.style.setProperty('--img-x', `${state.imgX}px`);
+        elements.heroImage.parentElement.style.setProperty('--img-y', `${state.imgY}px`);
+        elements.heroImage.parentElement.style.setProperty('--img-scale', state.imgScale);
+      }
+
+      function extractFromText(text) {
+        const lines = text
+          .split(/\r?\n/)
+          .map(line => line.trim())
+          .filter(Boolean);
+
+        const result = {
+          productName: state.productName,
+          description: state.description,
+          features: [...state.features],
+          imageUrl: state.imageUrl,
+          price: state.price,
+          oldPrice: state.oldPrice,
+          installments: state.installments
+        };
+
+        const imageMatch = text.match(/(https?:\/\/(?:www\.)?[^\s"']+\.(?:png|jpe?g|webp|gif|svg))/i);
+        if (imageMatch) {
+          result.imageUrl = imageMatch[1];
+        }
+
+        const nameMatch = text.match(/(?:nome|produto|title|titulo)[:\-]\s*([^\n]+)/i);
+        if (nameMatch) {
+          result.productName = nameMatch[1].trim();
+        } else if (lines.length > 0) {
+          result.productName = lines[0];
+        }
+
+        const descriptionMatch = text.match(/(?:descri��o|description|about)[:\-]\s*([^\n]+)/i);
+        if (descriptionMatch) {
+          result.description = descriptionMatch[1].trim();
+        } else if (lines.length > 1) {
+          result.description = lines.slice(1, 3).join(' ');
+        }
+
+        const featureLines = lines
+          .filter(line => /^[\-\*�]\s*/.test(line) || /caracter�stica|benef�cio|vantagem|diferencial/i.test(line));
+        if (featureLines.length) {
+          result.features = featureLines.map(line => line.replace(/^[\-\*�]\s*/, '').trim());
+        }
+
+        const priceMatch = text.match(/(?:pre[c�]o|price|valor)[:\-]?\s*R?\$?\s*(\d+[\.,]?\d*)/i);
+        if (priceMatch) {
+          result.price = Number(priceMatch[1].replace(',', '.')) || result.price;
+        }
+        const oldPriceMatch = text.match(/(?:antigo|de|old)[:\-]?\s*R?\$?\s*(\d+[\.,]?\d*)/i);
+        if (oldPriceMatch) {
+          result.oldPrice = Number(oldPriceMatch[1].replace(',', '.')) || 0;
+        }
+
+        const installmentMatch = text.match(/(\d+x\s*de\s*R?\$?\s*\d+[\.,]?\d*)/i);
+        if (installmentMatch) {
+          result.installments = installmentMatch[1];
+        }
+
+        return result;
+      }
+
+      async function tryFetchMetadata(url) {
+        try {
+          const response = await fetch(url);
+          if (!response.ok) return null;
+          const html = await response.text();
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const metadata = {
+            title: '',
+            description: '',
+            image: ''
+          };
+          const titleTag = doc.querySelector('meta[property="og:title"], meta[name="twitter:title"], title');
+          if (titleTag) metadata.title = titleTag.content || titleTag.textContent || '';
+          const descTag = doc.querySelector('meta[property="og:description"], meta[name="description"], meta[name="twitter:description"]');
+          if (descTag) metadata.description = descTag.content || '';
+          const imageTag = doc.querySelector('meta[property="og:image"], meta[name="twitter:image"], link[rel="image_src"]');
+          if (imageTag) metadata.image = imageTag.content || imageTag.href || '';
+          return metadata;
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function updateHash() {
+        try {
+          const data = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+          history.replaceState(null, '', `#${data}`);
+        } catch (error) {
+          console.warn('N�o foi poss�vel atualizar o hash.', error);
+        }
+      }
+
+      function loadStateFromHash() {
+        const hash = location.hash.slice(1);
+        if (!hash) return;
+        try {
+          const json = decodeURIComponent(escape(atob(hash)));
+          const parsed = JSON.parse(json);
+          Object.assign(state, parsed);
+        } catch (error) {
+          console.warn('Hash inv�lido ou corrompido. Ignorando.', error);
+        }
+      }
+
+      function populateInputsFromState() {
+        updatePanelValues();
+        updatePreview();
+      }
+
+      elements.extractButton.addEventListener('click', async () => {
+        const text = elements.sourceInput.value.trim();
+        if (!text) return;
+        const extracted = extractFromText(text);
+        if (/^https?:\/\//i.test(text) && !text.includes('\n')) {
+          const metadata = await tryFetchMetadata(text);
+          if (metadata) {
+            extracted.productName = metadata.title || extracted.productName;
+            extracted.description = metadata.description || extracted.description;
+            if (metadata.image) extracted.imageUrl = metadata.image;
+          }
+        }
+        setState(extracted);
+      });
+
+      elements.exampleButton.addEventListener('click', () => {
+        const example = `T�nis de corrida CloudWave\nDescri��o: T�nis ultraleve com amortecimento responsivo para treinos e corridas di�rias.\n- Leve como uma nuvem\n- Solado em EVA de alta performance\n- Estilo esportivo e confort�vel\nPre�o: R$ 279,90\nAntigo: R$ 349,90\n3x de R$ 93,30\nImagem: https://images.unsplash.com/photo-1513104890138-7c749659a591`;
+        elements.sourceInput.value = example;
+      });
+
+      elements.loadImageButton.addEventListener('click', () => {
+        const url = elements.imageUrlInput.value.trim();
+        if (url) {
+          setState({ imageUrl: url });
+        } else if (elements.imageFileInput.files.length > 0) {
+          const file = elements.imageFileInput.files[0];
+          const reader = new FileReader();
+          reader.onload = () => setState({ imageUrl: reader.result });
+          reader.readAsDataURL(file);
+        }
+      });
+
+      elements.resetImageButton.addEventListener('click', () => {
+        setState({ imageUrl: '' });
+        elements.imageUrlInput.value = '';
+        elements.imageFileInput.value = '';
+      });
+
+      elements.productNameInput.addEventListener('input', event => setState({ productName: event.target.value }));
+      elements.descriptionInput.addEventListener('input', event => setState({ description: event.target.value }));
+      elements.priceInput.addEventListener('input', event => setState({ price: Number(event.target.value) }));
+      elements.oldPriceInput.addEventListener('input', event => setState({ oldPrice: Number(event.target.value) }));
+      elements.installmentsInput.addEventListener('input', event => setState({ installments: event.target.value }));
+      elements.currencySelect.addEventListener('change', event => setState({ currency: event.target.value }));
+      elements.bgTypeSelect.addEventListener('change', event => setState({ bgType: event.target.value }));
+      elements.bgColorInput.addEventListener('input', event => setState({ bgColor: event.target.value }));
+      elements.altColorInput.addEventListener('input', event => setState({ altColor: event.target.value }));
+      elements.fontSelect.addEventListener('change', event => setState({ font: event.target.value }));
+      elements.backgroundUrlInput.addEventListener('input', event => setState({ backgroundUrl: event.target.value }));
+      elements.textSizeInput.addEventListener('input', event => setState({ titleSize: Number(event.target.value) }));
+      elements.imageScaleInput.addEventListener('input', event => setState({ imgScale: Number(event.target.value) }));
+      elements.imgXInput.addEventListener('input', event => setState({ imgX: Number(event.target.value) }));
+      elements.imgYInput.addEventListener('input', event => setState({ imgY: Number(event.target.value) }));
+      elements.imgBrightnessInput.addEventListener('input', event => setState({ imgBrightness: Number(event.target.value) }));
+      elements.imgSaturationInput.addEventListener('input', event => setState({ imgSaturation: Number(event.target.value) }));
+      elements.imgContrastInput.addEventListener('input', event => setState({ imgContrast: Number(event.target.value) }));
+      elements.imgGrayInput.addEventListener('input', event => setState({ imgGray: Number(event.target.value) }));
+
+      elements.addFeatureButton.addEventListener('click', () => {
+        state.features.push('Novo diferencial');
+        renderFeatures();
+        updatePreview();
+        updateHash();
+      });
+
+      elements.downloadButton.addEventListener('click', async () => {
+        const card = elements.promoCard;
+        const canvas = await html2canvas(card, {
+          backgroundColor: null,
+          scale: 2,
+          useCORS: true,
+          allowTaint: true
+        });
+        const link = document.createElement('a');
+        link.href = canvas.toDataURL('image/png');
+        link.download = 'design-promocional.png';
+        link.click();
+      });
+
+      elements.shareButton.addEventListener('click', () => {
+        updateHash();
+        navigator.clipboard.writeText(location.href).then(() => {
+          alert('Link edit�vel copiado para a �rea de transfer�ncia.');
+        }).catch(() => {
+          prompt('Copie este link:', location.href);
+        });
+      });
+
+      window.addEventListener('DOMContentLoaded', () => {
+        loadStateFromHash();
+        populateInputsFromState();
+        document.body.classList.remove('loading');
+      });
+    </script>
+  </body>
+</html>
